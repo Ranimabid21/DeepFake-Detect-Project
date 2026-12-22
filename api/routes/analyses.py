@@ -1,10 +1,10 @@
 import uuid
 from pathlib import Path
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
+from fastapi import APIRouter, BackgroundTasks, Depends, File, HTTPException, UploadFile
 from sqlalchemy.orm import Session
 from db import get_db
 from models import AnalysisTask, FileRecord, FrameScore
-
+from services import run_analysis
 router = APIRouter()
 
 IMAGE_EXT = {".jpg", ".jpeg", ".png"}
@@ -13,7 +13,7 @@ MAX_BYTES = 100 * 1024 * 1024
 STORAGE = Path(__file__).resolve().parent.parent / "storage"
 
 @router.post("/analyses", status_code=202)
-def create_analysis(file: UploadFile = File(...), db: Session = Depends(get_db)):
+def create_analysis(background_tasks: BackgroundTasks, file: UploadFile = File(...), db: Session = Depends(get_db)):
     name = Path(file.filename or "").name
     ext = Path(name).suffix.lower()
     if ext not in ALLOWED_EXT:
@@ -39,6 +39,7 @@ def create_analysis(file: UploadFile = File(...), db: Session = Depends(get_db))
     db.add_all([rec, task])
     db.commit()
     db.refresh(task)
+    background_tasks.add_task(run_analysis, task.id)
     return {"id": task.id, "status": task.status}
 
 @router.get("/analyses/{task_id}")
