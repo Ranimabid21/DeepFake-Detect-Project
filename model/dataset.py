@@ -28,7 +28,12 @@ class DeepfakeDataset(Dataset):
         path, y = self.items[i]
         x = np.load(path)                                          # (20, 112, 112, 3) uint8
         x = torch.from_numpy(x).permute(0, 3, 1, 2).float() / 255  # (20, 3, 112, 112)
-        if self.augment and torch.rand(1).item() < 0.5:
-            x = torch.flip(x, dims=[3])                            # same flip for all 20 frames
+        if self.augment:
+            if torch.rand(1).item() < 0.5:
+                x = torch.flip(x, dims=[3])                        # same flip for all 20 frames
+            b = 0.8 + 0.4 * torch.rand(1).item()                   # brightness 0.8 to 1.2
+            c = 0.8 + 0.4 * torch.rand(1).item()                   # contrast 0.8 to 1.2
+            m = x.mean()
+            x = (((x - m) * c + m) * b).clamp(0, 1)                           # same flip for all 20 frames
         x = (x - MEAN) / STD
         return x, y
