@@ -2,9 +2,11 @@ import uuid
 from pathlib import Path
 from fastapi import APIRouter, BackgroundTasks, Depends, File, HTTPException, UploadFile
 from sqlalchemy.orm import Session
+from auth import get_current_user
 from db import get_db
-from models import AnalysisTask, FileRecord, FrameScore
+from models import AnalysisTask, FileRecord, FrameScore, User
 from services import run_analysis
+
 router = APIRouter()
 
 IMAGE_EXT = {".jpg", ".jpeg", ".png"}
@@ -13,7 +15,8 @@ MAX_BYTES = 100 * 1024 * 1024
 STORAGE = Path(__file__).resolve().parent.parent / "storage"
 
 @router.post("/analyses", status_code=202)
-def create_analysis(background_tasks: BackgroundTasks, file: UploadFile = File(...), db: Session = Depends(get_db)):
+def create_analysis(background_tasks: BackgroundTasks, file: UploadFile = File(...),
+                    db: Session = Depends(get_db), user: User = Depends(get_current_user)):
     name = Path(file.filename or "").name
     ext = Path(name).suffix.lower()
     if ext not in ALLOWED_EXT:
@@ -33,8 +36,9 @@ def create_analysis(background_tasks: BackgroundTasks, file: UploadFile = File(.
         stored.unlink(missing_ok=True)
         raise HTTPException(400, "File too large. Maximum size is 100 MB")
 
-    rec = FileRecord(original_name=name, stored_path=str(stored), mime_type=file.content_type,
-                     size_bytes=size, kind="image" if ext in IMAGE_EXT else "video")
+    rec = FileRecord(user_id=user.id, original_name=name, stored_path=str(stored),
+                     mime_type=file.content_type, size_bytes=size,
+                     kind="image" if ext in IMAGE_EXT else "video")
     task = AnalysisTask(file=rec, status="pending")
     db.add_all([rec, task])
     db.commit()
@@ -43,16 +47,19 @@ def create_analysis(background_tasks: BackgroundTasks, file: UploadFile = File(.
     return {"id": task.id, "status": task.status}
 
 @router.get("/analyses/{task_id}")
-def get_analysis(task_id: int, db: Session = Depends(get_db)):
+def get_analysis(task_id: int, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
     task = db.get(AnalysisTask, task_id)
     if task is None:
         raise HTTPException(404, "Analysis not found")
+    if task.file.user_id != user.id:
+        raise HTTPException(404, "Analysis not found")
+
     scores = (db.query(FrameScore).filter(FrameScore.task_id == task.id)
               .order_by(FrameScore.frame_index).all())
     times = [s.timestamp_s for s in scores]
     if any(t is None for t in times):
-        times = []    
-              # old analyses have no timestamps
+        times = []  # old analyses have no timestamps
+
     return {
         "id": task.id,
         "status": task.status,
@@ -60,8 +67,7 @@ def get_analysis(task_id: int, db: Session = Depends(get_db)):
         "verdict": task.verdict,
         "confidence": task.confidence,
         "frame_scores": [s.score for s in scores],  # empty list until the analysis is done
+        "frame_times": times,
         "model_version": task.model_version.name if task.model_version else None,
         "error_message": task.error_message,
-        "frame_scores": [s.score for s in scores],
-        "frame_times": times,
     }

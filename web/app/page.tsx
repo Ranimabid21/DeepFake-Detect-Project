@@ -1,7 +1,7 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { uploadFile } from "@/lib/api";
+import { getToken, uploadFile } from "@/lib/api";
 
 const ALLOWED = [".mp4", ".mov", ".avi", ".jpg", ".jpeg", ".png"];
 const MAX_BYTES = 100 * 1024 * 1024;
@@ -12,6 +12,10 @@ export default function Home() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [over, setOver] = useState(false);
+
+  useEffect(() => {
+    if (!getToken()) router.replace("/login");
+  }, [router]);
 
   async function handle(file: File) {
     setError(null);
