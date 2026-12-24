@@ -45,6 +45,15 @@ def process_video(path):
         return None
     faces += [faces[-1]] * (N_FRAMES - len(faces))
     return np.stack(faces).astype(np.uint8)
+def process_image(path):
+    """Read an image, crop the face, repeat it 20 times -> (20, 112, 112, 3) uint8, or None."""
+    img = cv2.imread(str(path))
+    if img is None:
+        return None
+    face = crop_face(img)
+    if face is None:
+        return None
+    return np.stack([face] * N_FRAMES)
 
 def main(csv_path, video_root, out_root, limit=None):
     rows = list(csv.DictReader(open(csv_path)))
