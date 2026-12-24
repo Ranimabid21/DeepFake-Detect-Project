@@ -1,0 +1,1 @@
+v5 test AUC 0.9241 EER 0.1264 (ResNeXt50 fine-tuned + LSTM, Celeb-DF v2)

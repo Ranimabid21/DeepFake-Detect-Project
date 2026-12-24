@@ -4,7 +4,7 @@
 __pycache__/
 *.py[cod]
 *.pyo
-
+*.pt
 # =========================
 # Virtual environments
 # =========================
@@ -12,7 +12,7 @@ __pycache__/
 venv/
 env/
 ENV/
-
+data/
 # =========================
 # Environment variables
 # =========================

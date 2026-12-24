@@ -14,6 +14,7 @@ from preprocess import process_image, process_video
 
 CKPT = os.environ.get("MODEL_CKPT", r"C:\Users\Ranim\deepfake\checkpoints\v5\best.pt")
 device = "cuda" if torch.cuda.is_available() else "cpu"
+torch.set_num_threads(os.cpu_count())
 IMAGE_EXT = {".jpg", ".jpeg", ".png"}
 
 ck = torch.load(CKPT, map_location=device, weights_only=True)
@@ -27,7 +28,7 @@ lock = threading.Lock()  # one file at a time on the GPU
 def predict_faces(faces):
     x = torch.from_numpy(faces).permute(0, 3, 1, 2).float() / 255   # (20, 3, 112, 112)
     x = ((x - MEAN) / STD).unsqueeze(0).to(device)                  # (1, 20, 3, 112, 112)
-    with torch.no_grad(), torch.autocast(device_type=device, enabled=(device == "cuda")):
+    with torch.inference_mode(), torch.autocast(device_type=device, enabled=(device == "cuda")):
         v, f = model(x)
     return torch.sigmoid(v.float()).item(), torch.sigmoid(f.float())[0].tolist()
 
