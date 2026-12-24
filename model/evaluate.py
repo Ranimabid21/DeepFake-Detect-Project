@@ -16,7 +16,7 @@ from model import DeepfakeNet
 
 
 def predict(model, ds, device):
-    dl = DataLoader(ds, batch_size=8, shuffle=False, num_workers=2)
+    dl = DataLoader(ds, batch_size=8, shuffle=False, num_workers=0)
     ys, ps, frames = [], [], []
     model.eval()
     with torch.no_grad():
