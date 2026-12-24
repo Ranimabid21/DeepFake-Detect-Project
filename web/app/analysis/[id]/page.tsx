@@ -1,7 +1,10 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
+import Link from "next/link";
 import { Analysis, getAnalysis } from "@/lib/api";
+import VerdictCard from "@/components/VerdictCard";
+import FrameChart from "@/components/FrameChart";
 
 const LABELS = { pending: "Pending", processing: "Processing", done: "Done", error: "Error" };
 
@@ -41,11 +44,28 @@ export default function AnalysisPage() {
         <span className="font-medium">{LABELS[data.status]}</span>
       </div>
       {data.status === "error" && <p className="mt-3 text-red-600">{data.error_message}</p>}
-      {/* DONE-BLOCK START (replaced on Day 6) */}
+
       {data.status === "done" && (
-        <p className="mt-3">{data.verdict} ({Math.round((data.confidence ?? 0) * 100)}%)</p>
+        <div className="mt-4 space-y-6">
+          <VerdictCard a={data} />
+          {data.frame_scores.length === 1 && (
+            <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
+              Image analysis is less reliable than video analysis (about 62% accuracy in our tests). For the best result, upload a short video.
+            </p>
+          )}
+          {data.frame_scores.length > 1 && (
+            <section>
+              <h2 className="mb-2 font-semibold">Fake score per frame</h2>
+              <FrameChart scores={data.frame_scores} times={data.frame_times} />
+              <p className="text-sm text-gray-600">Frames above the dashed line (0.5) are the most suspect.</p>
+            </section>
+          )}
+        </div>
       )}
-      {/* DONE-BLOCK END */}
+
+      <Link href="/" className="mt-6 inline-block rounded-lg bg-gray-900 px-4 py-2 text-white">
+        Analyze another file
+      </Link>
     </main>
   );
 }

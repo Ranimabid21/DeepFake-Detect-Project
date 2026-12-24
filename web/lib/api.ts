@@ -6,7 +6,8 @@ export type Analysis = {
   filename: string;
   verdict: "real" | "fake" | null;
   confidence: number | null;
-  frame_scores: number[];
+  frame_scores: number[]
+  frame_times: number[];
   model_version: string | null;
   error_message: string | null;
 };
