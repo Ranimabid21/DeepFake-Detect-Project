@@ -71,3 +71,21 @@ def get_analysis(task_id: int, db: Session = Depends(get_db), user: User = Depen
         "model_version": task.model_version.name if task.model_version else None,
         "error_message": task.error_message,
     }
+@router.get("/analyses")
+def list_analyses(limit: int = 20, offset: int = 0,
+                  user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    limit, offset = max(1, min(limit, 100)), max(0, offset)
+    tasks = (db.query(AnalysisTask)
+             .join(FileRecord, AnalysisTask.file_id == FileRecord.id)
+             .filter(FileRecord.user_id == user.id)
+             .order_by(AnalysisTask.created_at.desc(), AnalysisTask.id.desc())
+             .offset(offset).limit(limit).all())
+    return [{
+        "id": t.id,
+        "filename": t.file.original_name,
+        "status": t.status,
+        "verdict": t.verdict,
+        "confidence": t.confidence,
+        "model_version": t.model_version.name if t.model_version else None,
+        "created_at": t.created_at.isoformat(),
+    } for t in tasks]

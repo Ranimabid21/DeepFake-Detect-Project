@@ -24,6 +24,7 @@ async function request(path: string, init: RequestInit = {}) {
   const res = await fetch(`${API_URL}${path}`, { ...init, headers, cache: "no-store" });
   if (res.status === 401 && !path.startsWith("/api/auth/")) {
     clearToken();
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     window.location.href = "/login";
     throw new Error("Please log in again");
   }
@@ -51,3 +52,15 @@ export function uploadFile(file: File): Promise<{ id: number; status: string }> 
 }
 
 export const getAnalysis = (id: number | string): Promise<Analysis> => request(`/api/analyses/${id}`);
+export type AnalysisSummary = {
+  id: number;
+  filename: string;
+  status: "pending" | "processing" | "done" | "error";
+  verdict: "real" | "fake" | null;
+  confidence: number | null;
+  model_version: string | null;
+  created_at: string;
+};
+
+export const listAnalyses = (limit = 50, offset = 0): Promise<AnalysisSummary[]> =>
+  request(`/api/analyses?limit=${limit}&offset=${offset}`);
