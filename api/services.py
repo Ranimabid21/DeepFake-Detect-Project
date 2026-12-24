@@ -28,8 +28,10 @@ def run_analysis(task_id: int):
             db.add(mv)
             db.flush()
 
+        times = data.get("frame_times") or []
         for i, s in enumerate(data["frame_scores"]):
-            db.add(FrameScore(task_id=task.id, frame_index=i, score=s))
+            t = times[i] if i < len(times) else None
+            db.add(FrameScore(task_id=task.id, frame_index=i, score=s, timestamp_s=t))
 
         task.verdict = data["verdict"]
         task.confidence = data["confidence"]

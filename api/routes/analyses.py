@@ -49,6 +49,10 @@ def get_analysis(task_id: int, db: Session = Depends(get_db)):
         raise HTTPException(404, "Analysis not found")
     scores = (db.query(FrameScore).filter(FrameScore.task_id == task.id)
               .order_by(FrameScore.frame_index).all())
+    times = [s.timestamp_s for s in scores]
+    if any(t is None for t in times):
+        times = []    
+              # old analyses have no timestamps
     return {
         "id": task.id,
         "status": task.status,
@@ -58,4 +62,6 @@ def get_analysis(task_id: int, db: Session = Depends(get_db)):
         "frame_scores": [s.score for s in scores],  # empty list until the analysis is done
         "model_version": task.model_version.name if task.model_version else None,
         "error_message": task.error_message,
+        "frame_scores": [s.score for s in scores],
+        "frame_times": times,
     }

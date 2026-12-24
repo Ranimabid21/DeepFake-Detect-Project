@@ -11,6 +11,7 @@ export default function AnalysisPage() {
   const [fetchError, setFetchError] = useState<string | null>(null);
 
   useEffect(() => {
+    // eslint-disable-next-line prefer-const
     let timer: ReturnType<typeof setInterval>;
     async function tick() {
       try {

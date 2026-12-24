@@ -21,4 +21,5 @@ def predict(file: UploadFile = File(...)):
         "frame_scores": scores,
         "model_version": "stub-v0",
         "processing_seconds": 3.0,
+        "frame_times": [i * 0.5 for i in range(20)],
     }
