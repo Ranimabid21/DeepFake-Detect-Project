@@ -10,3 +10,53 @@ storage/
 *.pt
 .env
 api/storage/
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pt
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+data/
+fresh/
+# Environment variables
+.env
+.env.*
+
+# IDE
+.vscode/
+.idea/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Machine Learning
+*.h5
+*.keras
+*.pt
+*.pth
+*.ckpt
+
+# Datasets
+datasets/
+data/
+
+
+# Logs
+logs/
+*.log
+# OS
+.DS_Store
+Thumbs.db
+*.pt
+*.npy
+data/
+ffpp/
+.venv/
+__pycache__/
+api/storage/
+node_modules/
+.env

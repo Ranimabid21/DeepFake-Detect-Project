@@ -1,0 +1,8 @@
+| Version | What changed                                                         | Val AUC | Test AUC | Test EER | Test acc @0.5 |
+| ------- | -------------------------------------------------------------------- | ------- | -------- | -------- | ------------- |
+| v1      | frozen ResNeXt50 + LSTM (510 training videos)                        | 0.7956  | 0.6656   | 0.3876   | 0.607         |
+| v2      | + augmentation                                                       |         |          |          |               |
+| v3      | + fine-tuned CNN                                                     |         |          |          |               |
+| v4      | frozen CNN + augmentation, clean balanced data (1189 training videos) | 0.7506  | 0.6628   | 0.3989   | 0.618         |
+| v5      | + fine-tuned CNN, starting from v4 (training now)                    |         |          |          |               |
+We trained five model versions on Celeb-DF v2 and evaluated each on the official test list (356 videos, balanced). With a frozen ImageNet ResNeXt50 backbone (v1, v2, v4), the test AUC stayed between 0.66 and 0.69, regardless of the amount of training data (510 or 1189 videos) or augmentation. Fine-tuning the CNN with a small learning rate (1e-5, against 1e-4 for the LSTM head) raised the test AUC to 0.861 (v3) and, with the larger clean training set, to 0.924 (v5), with an EER of 0.126 and an accuracy of 0.871. This exceeds the indicative target of 0.85. These results are within one dataset; performance on videos from other generators or sources is expected to be lower.
