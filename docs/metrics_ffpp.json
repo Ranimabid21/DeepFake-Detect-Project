@@ -1,0 +1,31 @@
+{
+  "n_real": 30,
+  "n_fake": 120,
+  "skipped": 0,
+  "auc_all": 0.6977777777777777,
+  "acc_at_0.5": 0.3466666666666667,
+  "acc_at_0.62": 0.3333333333333333,
+  "real_correct_at_thr": 0.9666666666666667,
+  "per_method": {
+    "Deepfakes": {
+      "n": 30,
+      "auc": 0.8377777777777778,
+      "fake_detected_at_thr": 0.4666666666666667
+    },
+    "FaceSwap": {
+      "n": 30,
+      "auc": 0.5027777777777778,
+      "fake_detected_at_thr": 0.0
+    },
+    "Face2Face": {
+      "n": 30,
+      "auc": 0.7572222222222222,
+      "fake_detected_at_thr": 0.1
+    },
+    "NeuralTextures": {
+      "n": 30,
+      "auc": 0.6933333333333334,
+      "fake_detected_at_thr": 0.13333333333333333
+    }
+  }
+}

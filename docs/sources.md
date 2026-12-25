@@ -20,3 +20,5 @@ TODO: frame extraction, face crop, dataset class, model class, training loop
 - No project structure or file list
 - No license mentioned
 - requirements.txt content not shown, so versions are unknown
+Rössler et al., "FaceForensics++: Learning to Detect Manipulated Facial Images", ICCV 2019
+"Celeb-DF: A Large-scale Challenging Dataset for DeepFake Forensics",
