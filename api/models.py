@@ -54,3 +54,4 @@ class FrameScore(Base):
     task_id: Mapped[int] = mapped_column(ForeignKey("analysis_tasks.id"))
     frame_index: Mapped[int] = mapped_column(Integer)
     score: Mapped[float] = mapped_column(Float)
+    timestamp_s: Mapped[Optional[float]] = mapped_column(Float)

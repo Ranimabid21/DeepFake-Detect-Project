@@ -4,7 +4,22 @@ import httpx
 from db import SessionLocal
 from models import AnalysisTask, FrameScore, ModelVersion
 
-INFERENCE_URL = os.getenv("INFERENCE_URL", "http://localhost:8001")
+INFERENCE_URL = os.getenv("INFERENCE_URL", "http://127.0.0.1:8001")
+
+MESSAGES = {
+    "unreadable_file": "This video can't be read",
+    "no_face_detected": "No face found in this video",
+}
+
+def _error_text(r: httpx.Response) -> str:
+    detail = "Inference failed"
+    if r.headers.get("content-type", "").startswith("application/json"):
+        body = r.json()
+        d = body.get("detail", detail) if isinstance(body, dict) else detail
+        if isinstance(d, dict):
+            d = d.get("error") or d.get("detail") or str(d)
+        detail = str(d)
+    return MESSAGES.get(detail, detail)
 
 def run_analysis(task_id: int):
     db = SessionLocal()
@@ -18,8 +33,7 @@ def run_analysis(task_id: int):
             r = httpx.post(INFERENCE_URL + "/predict",
                            files={"file": (task.file.original_name, f)}, timeout=300)
         if r.status_code != 200:
-            detail = r.json().get("detail", "Inference failed") if r.headers.get("content-type", "").startswith("application/json") else "Inference failed"
-            raise RuntimeError(detail)
+            raise RuntimeError(_error_text(r))
 
         data = r.json()
         mv = db.query(ModelVersion).filter_by(name=data["model_version"]).first()
@@ -28,8 +42,10 @@ def run_analysis(task_id: int):
             db.add(mv)
             db.flush()
 
+        times = data.get("frame_times") or []
         for i, s in enumerate(data["frame_scores"]):
-            db.add(FrameScore(task_id=task.id, frame_index=i, score=s))
+            t = times[i] if i < len(times) else None
+            db.add(FrameScore(task_id=task.id, frame_index=i, score=s, timestamp_s=t))
 
         task.verdict = data["verdict"]
         task.confidence = data["confidence"]

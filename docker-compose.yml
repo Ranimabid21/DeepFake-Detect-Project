@@ -7,5 +7,15 @@ services:
       POSTGRES_DB: deepfake
     ports: ["5433:5432"]
     volumes: ["dbdata:/var/lib/postgresql/data"]
+  inference:
+    build:
+      context: .
+      dockerfile: inference/Dockerfile
+    environment:
+      MODEL_CKPT: /weights/final.pt
+    volumes:
+      - ./inference/model:/weights:ro
+    ports:
+      - "8001:8001"
 volumes:
   dbdata:
