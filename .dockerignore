@@ -1,0 +1,8 @@
+.git
+.venv
+data
+ffpp
+node_modules
+**/__pycache__
+api/storage
+*.pt

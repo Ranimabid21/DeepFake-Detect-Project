@@ -103,4 +103,12 @@ Si un téléchargement de paquet échoue ou s'interrompt :
 
 ```powershell
 pip install --no-cache-dir -r requirements.txt
+What it is: ResNeXt50 + LSTM video model; it takes 20 faces and returns a verdict plus a per-frame score.
+Setup: Python 3.11, the install commands you used (torch cu124, facenet-pytorch --no-deps).
+Data and preprocessing: Celeb-DF v2, make_splits.py, preprocess.py.
+Train and evaluate: the v4 and v5 commands from run_v4.bat and run_v5.bat, and evaluate.py.
+Results: the v1 to v5 table, with v5 test AUC 0.9241 and EER 0.1264, and a link to docs/.
+Run the service: uvicorn service:app --port 8001 and the API: POST /predict and GET /health, with the response fields and the 422 codes unreadable_file and no_face_detected.
+Weights: download final.pt from the Drive link into inference/model/, then verify the SHA-256 from VERSION.
+Limits: one dataset, images about 62%, no audio, FF++ not measured (or the number, if you get it).
 ```
