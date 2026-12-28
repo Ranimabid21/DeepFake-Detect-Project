@@ -57,9 +57,16 @@ export default function AnalysisPage() {
             <section>
               <h2 className="mb-2 font-semibold">Fake score per frame</h2>
               <FrameChart scores={data.frame_scores} times={data.frame_times} />
-              <p className="text-sm text-gray-600">Frames above the dashed line (0.5) are the most suspect.</p>
+              <p className="text-sm text-gray-600">
+                Frames above the dashed line (0.5) are the most suspect. The first 1 to 2 seconds
+                always start low while the model warms up, so don&apos;t read too much into them.
+              </p>
             </section>
           )}
+          <p className="text-xs text-gray-500">
+            The model was trained on Celeb-DF. It can miss other kinds of manipulation
+            (AUC 0.70 on FaceForensics++). Images are less reliable than videos (about 62% accuracy).
+          </p>
         </div>
       )}
 

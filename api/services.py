@@ -17,9 +17,17 @@ def run_analysis(task_id: int):
         with open(task.file.stored_path, "rb") as f:
             r = httpx.post(INFERENCE_URL + "/predict",
                            files={"file": (task.file.original_name, f)}, timeout=300)
-        if r.status_code != 200:
-            detail = r.json().get("detail", "Inference failed") if r.headers.get("content-type", "").startswith("application/json") else "Inference failed"
-            raise RuntimeError(detail)
+            if r.status_code != 200:
+             detail = "Inference failed"
+            if r.headers.get("content-type", "").startswith("application/json"):
+                detail = r.json().get("detail", detail)
+            if isinstance(detail, dict):
+                detail = detail.get("error") or detail.get("detail") or str(detail)
+            messages = {
+                "unreadable_file": "This video can't be read",
+                "no_face_detected": "No face found in this video",
+            }
+            raise RuntimeError(messages.get(str(detail), str(detail)))
 
         data = r.json()
         mv = db.query(ModelVersion).filter_by(name=data["model_version"]).first()
