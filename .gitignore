@@ -60,3 +60,5 @@ __pycache__/
 api/storage/
 node_modules/
 .env
+
+!.env.example
