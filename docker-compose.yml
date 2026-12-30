@@ -7,15 +7,36 @@ services:
       POSTGRES_DB: deepfake
     ports: ["5433:5432"]
     volumes: ["dbdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d deepfake"]
+      interval: 5s
+      retries: 10
+
   inference:
     build:
       context: .
       dockerfile: inference/Dockerfile
+    volumes: ["./inference/model:/weights:ro"]
+    ports: ["8001:8001"]
+
+  api:
+    build: ./api
+    command: sh -c "alembic upgrade head && uvicorn main:app --host 0.0.0.0 --port 8000"
     environment:
-      MODEL_CKPT: /weights/final.pt
-    volumes:
-      - ./inference/model:/weights:ro
-    ports:
-      - "8001:8001"
+      DATABASE_URL: postgresql://app:app@db:5432/deepfake
+      INFERENCE_URL: http://inference:8001
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+    depends_on:
+      db: { condition: service_healthy }
+      inference: { condition: service_started }
+    ports: ["8000:8000"]
+    volumes: ["storage:/app/storage"]
+
+  web:
+    build: ./web
+    depends_on: [api]
+    ports: ["3000:3000"]
+
 volumes:
   dbdata:
+  storage:

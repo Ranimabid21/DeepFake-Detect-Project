@@ -2,9 +2,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getToken, uploadFile } from "@/lib/api";
-import error from "next/dist/api/error";
-import Link from "next/link";
-
 const ALLOWED = [".mp4", ".mov", ".avi", ".jpg", ".jpeg", ".png"];
 const MAX_BYTES = 100 * 1024 * 1024;
 
