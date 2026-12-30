@@ -53,6 +53,10 @@ def run_analysis(task_id: int):
         task.status = "done"
         task.finished_at = datetime.utcnow()
         db.commit()
+    except httpx.TimeoutException:
+        task.status = "error"
+        task.error_message = "Analysis timed out"
+        db.commit()
     except Exception as e:
         db.rollback()
         task = db.get(AnalysisTask, task_id)

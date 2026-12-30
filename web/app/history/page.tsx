@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnalysisSummary, listAnalyses } from "@/lib/api";
+import Link from "next/link";
 
 const BADGE = {
   pending: "bg-gray-200 text-gray-800",
@@ -20,7 +21,28 @@ export default function HistoryPage() {
   }, []);
 
   if (error) return <main className="mx-auto max-w-3xl p-6 text-red-600">{error}</main>;
-  if (!rows) return <main className="mx-auto max-w-3xl p-6">Loading…</main>;
+    if (!rows) {
+    return (
+      <main className="mx-auto max-w-3xl p-6" aria-busy="true">
+        <h1 className="mb-4 text-2xl font-bold">History</h1>
+        <p className="sr-only">Loading…</p>
+        <div className="space-y-3">
+          {[1, 2, 3].map((n) => <div key={n} className="h-10 animate-pulse rounded bg-gray-200" />)}
+        </div>
+      </main>
+    );
+  }
+  if (rows.length === 0) {
+    return (
+      <main className="mx-auto max-w-3xl p-6">
+        <h1 className="mb-4 text-2xl font-bold">History</h1>
+        <p className="text-gray-600">No analysis yet.</p>
+        <Link href="/" className="mt-4 inline-block rounded-lg bg-gray-900 px-4 py-2 text-white">
+          Upload a file
+        </Link>
+      </main>
+    );
+  }
 
   return (
     <main className="mx-auto max-w-3xl p-6">

@@ -21,6 +21,8 @@ def create_analysis(background_tasks: BackgroundTasks, file: UploadFile = File(.
     ext = Path(name).suffix.lower()
     if ext not in ALLOWED_EXT:
         raise HTTPException(400, "Unsupported format. Allowed: .mp4 .mov .avi .jpg .jpeg .png")
+    if not (file.content_type or "").startswith(("video/", "image/")):
+        raise HTTPException(400, "The file must be a video or an image")
 
     STORAGE.mkdir(exist_ok=True)
     stored = STORAGE / f"{uuid.uuid4().hex}_{name}"
@@ -70,6 +72,10 @@ def get_analysis(task_id: int, db: Session = Depends(get_db), user: User = Depen
         "frame_times": times,
         "model_version": task.model_version.name if task.model_version else None,
         "error_message": task.error_message,
+        "processing_seconds": (
+            round((task.finished_at - task.started_at).total_seconds(), 1)
+            if task.started_at and task.finished_at else None
+        ),
     }
 @router.get("/analyses")
 def list_analyses(limit: int = 20, offset: int = 0,

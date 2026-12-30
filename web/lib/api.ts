@@ -10,13 +10,27 @@ export type Analysis = {
   frame_times: number[];
   model_version: string | null;
   error_message: string | null;
+  processing_seconds: number | null;
 };
 
 const TOKEN_KEY = "token";
 export const getToken = () => (typeof window === "undefined" ? null : localStorage.getItem(TOKEN_KEY));
 export const setToken = (t: string) => localStorage.setItem(TOKEN_KEY, t);
 export const clearToken = () => localStorage.removeItem(TOKEN_KEY);
-
+function messageFor(status: number, detail: unknown): string {
+  // The API's own text is the most precise, e.g. "File too large. Maximum size is 100 MB"
+  if (typeof detail === "string" && status < 500 && status !== 422) return detail;
+  switch (status) {
+    case 400: return "This file can't be accepted. Check its format and size.";
+    case 401: return "Your session has expired. Please log in again.";
+    case 413: return "This file is too large. The maximum size is 100 MB.";
+    case 422: return "Some information is missing or invalid. Check it and try again.";
+    default:
+      return status >= 500
+        ? "Something went wrong on our side. Please try again in a moment."
+        : `Request failed (${status})`;
+  }
+}
 async function request(path: string, init: RequestInit = {}) {
   const headers = new Headers(init.headers);
   const token = getToken();
@@ -28,9 +42,9 @@ async function request(path: string, init: RequestInit = {}) {
     window.location.href = "/login";
     throw new Error("Please log in again");
   }
-  if (!res.ok) {
+    if (!res.ok) {
     const body = await res.json().catch(() => ({}));
-    throw new Error(typeof body.detail === "string" ? body.detail : `Request failed (${res.status})`);
+    throw new Error(messageFor(res.status, body.detail));
   }
   return res.json();
 }
@@ -60,6 +74,7 @@ export type AnalysisSummary = {
   confidence: number | null;
   model_version: string | null;
   created_at: string;
+  processing_seconds: number | null;
 };
 
 export const listAnalyses = (limit = 50, offset = 0): Promise<AnalysisSummary[]> =>
